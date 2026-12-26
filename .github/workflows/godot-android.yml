@@ -26,9 +26,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install JDK (keytool/java) if missing
+      - name: Install JDK headless (java + javac + keytool)
         run: |
-          which java keytool || (apt-get update && apt-get install -y openjdk-17-jdk-headless)
+          apt-get update
+          apt-get install -y openjdk-17-jdk-headless
+          javac -version
+          keytool -help >/dev/null && echo "keytool OK"
 
       - name: Generate Android debug keystore
         run: |
@@ -40,10 +43,18 @@ jobs:
 
       - name: Configure Android SDK & Java path for Godot
         run: |
-          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/root/Android/Sdk}}"
-          if [ ! -d "$SDK_DIR" ]; then SDK_DIR="$(dirname "$(dirname "$(which sdkmanager 2>/dev/null || echo /opt/android-sdk/cmdline-tools/latest/bin/sdkmanager)")")"; fi
-          JAVA_BIN="$(readlink -f "$(which java)")"
-          JAVA_DIR="$(dirname "$(dirname "$JAVA_BIN")")"
+          SDK_DIR=""
+          for c in "${ANDROID_HOME:-}" "${ANDROID_SDK_ROOT:-}" /root/Android/Sdk /usr/lib/android-sdk /opt/android-sdk; do
+            if [ -n "$c" ] && [ -d "$c" ]; then SDK_DIR="$c"; break; fi
+          done
+          if [ -z "$SDK_DIR" ] && command -v sdkmanager >/dev/null; then
+            SDK_DIR="$(dirname "$(dirname "$(which sdkmanager)")")"
+          fi
+          mkdir -p "$SDK_DIR"
+          JAVAC_BIN="$(readlink -f "$(which javac)")"
+          JAVA_DIR="$(dirname "$(dirname "$JAVAC_BIN")")"
+          echo "SDK_DIR=$SDK_DIR"
+          echo "JAVA_DIR=$JAVA_DIR"
           mkdir -p ~/.config/godot
           cat > ~/.config/godot/editor_settings-4.3.tres <<EOF
           [gd_resource type="EditorSettings" format=3]
