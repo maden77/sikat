@@ -26,9 +26,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install JDK (keytool) if missing
+      - name: Install JDK (keytool/java) if missing
         run: |
-          which keytool || (apt-get update && apt-get install -y openjdk-17-jdk-headless)
+          which java keytool || (apt-get update && apt-get install -y openjdk-17-jdk-headless)
 
       - name: Generate Android debug keystore
         run: |
@@ -37,6 +37,26 @@ jobs:
             -keypass android -keystore $PROJECT_PATH/android/debug.keystore \
             -storepass android -dname "CN=Android Debug,O=Android,C=US" \
             -validity 9999 -noprompt
+
+      - name: Configure Android SDK & Java path for Godot
+        run: |
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/root/Android/Sdk}}"
+          if [ ! -d "$SDK_DIR" ]; then SDK_DIR="$(dirname "$(dirname "$(which sdkmanager 2>/dev/null || echo /opt/android-sdk/cmdline-tools/latest/bin/sdkmanager)")")"; fi
+          JAVA_BIN="$(readlink -f "$(which java)")"
+          JAVA_DIR="$(dirname "$(dirname "$JAVA_BIN")")"
+          mkdir -p ~/.config/godot
+          cat > ~/.config/godot/editor_settings-4.toml <<EOF
+[export.android]
+android_sdk_path = "$SDK_DIR"
+java_sdk_path = "$JAVA_DIR"
+debug_keystore = "$GITHUB_WORKSPACE/$PROJECT_PATH/android/debug.keystore"
+debug_keystore_user = "androiddebugkey"
+debug_keystore_password = "android"
+EOF
+          echo "--- editor settings ---"
+          cat ~/.config/godot/editor_settings-4.toml
+          echo "--- SDK dir ---"; ls "$SDK_DIR" 2>/dev/null | head
+          echo "--- JDK dir ---"; ls "$JAVA_DIR/bin" | head -5
 
       - name: Import project assets
         run: |
