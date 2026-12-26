@@ -77,6 +77,35 @@ sikat/
 2. Buka `Assets/Editor/SceneBuilder.cs`, tambahkan konstanta path dan objek barunya,
    lalu jalankan **Sikat → Build Main Scene** lagi.
 
+## Build APK otomatis (GitHub Actions)
+
+Workflow `.github/workflows/android-build.yml` memakai `game-ci/unity-builder`:
+setiap push ke `main` (atau tombol **Run workflow** manual) akan meng-compile
+**APK Android** dan menyalinnya sebagai artifact `sikat-android-apk`.
+
+### Secret yang wajib diisi di repo
+
+GitHub repo → **Settings → Secrets and variables → Actions → New repository secret**:
+
+| Secret | Isi |
+|---|---|
+| `UNITY_EMAIL` | Email akun Unity |
+| `UNITY_PASSWORD` | Password akun Unity |
+| `UNITY_SERIAL` | Serial license Unity (Plus/Pro) |
+
+> License Unity **Personal/gratis tidak bisa aktivasi headless** di CI; butuh
+> Plus/Pro. Tanpa ketiga secret ini job akan berhenti di tahap aktivasi license.
+> APK yang dihasilkan memakai debug signing; untuk rilis ditambahkan keystore
+> sendiri melalui input `androidKeystore*` pada workflow.
+
+### Alur build
+
+1. `actions/checkout` mengambil source.
+2. `game-ci/unity-builder` membuka Unity 2022.3.40f1 di Linux runner.
+3. Method `Sikat.EditorTools.CiBuilder.PerformBuild` merakit scene otomatis
+   (`SceneBuilder`) lalu memanggil `BuildPipeline.BuildPlayer` ke `Builds/Android/sikat.apk`.
+4. APK di-upload lewat `actions/upload-artifact`.
+
 ## Catatan
 
 - Belum ada file audio (tidak ada aset suara di repo); cukup tambahkan `.wav/.mp3`
