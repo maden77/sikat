@@ -97,6 +97,9 @@ GitHub repo → **Settings → Secrets and variables → Actions → New reposit
 > Plus/Pro. Tanpa ketiga secret ini job akan berhenti di tahap aktivasi license.
 > APK yang dihasilkan memakai debug signing; untuk rilis ditambahkan keystore
 > sendiri melalui input `androidKeystore*` pada workflow.
+>
+> **Punya license Personal/gratis?** Ikuti panduan build manual di
+> [BUILD_APK.md](BUILD_APK.md) — APK dibuat langsung dari Unity Editor di komputer Anda.
 
 ### Alur build
 
