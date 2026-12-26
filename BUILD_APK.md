@@ -1,9 +1,10 @@
 # Panduan Build APK Manual (Unity Personal / Gratis)
 
-Unity license **Personal** tidak bisa aktivasi otomatis di GitHub Actions, jadi
+Unity license **Personal** tidak bisa aktivasi serial di GitHub Actions, jadi
 cara paling cepat untuk menghasilkan file `.apk` adalah build lewat Unity Editor
 di komputer Anda. Workflow Actions (`android-build.yml`) tetap disimpan dan bisa
-dipakai nanti bila punya license Plus/Pro.
+dipakai dengan Plus/Pro, atau dengan license Personal lewat secret `UNITY_LICENSE`
+(file `.ulf` hasil aktivasi manual — lihat bagian CI di `README.md`).
 
 ## 1. Prasyarat di komputer
 

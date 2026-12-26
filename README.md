@@ -87,19 +87,27 @@ setiap push ke `main` (atau tombol **Run workflow** manual) akan meng-compile
 
 GitHub repo → **Settings → Secrets and variables → Actions → New repository secret**:
 
-| Secret | Isi |
-|---|---|
-| `UNITY_EMAIL` | Email akun Unity |
-| `UNITY_PASSWORD` | Password akun Unity |
-| `UNITY_SERIAL` | Serial license Unity (Plus/Pro) |
+| Secret | Isi | Untuk |
+|---|---|---|
+| `UNITY_EMAIL` | Email akun Unity | Plus/Pro |
+| `UNITY_PASSWORD` | Password akun Unity | Plus/Pro |
+| `UNITY_SERIAL` | Serial license Unity | Plus/Pro |
+| `UNITY_LICENSE` | Isi lengkap file `.ulf` hasil aktivasi manual | Personal/gratis |
 
-> License Unity **Personal/gratis tidak bisa aktivasi headless** di CI; butuh
-> Plus/Pro. Tanpa ketiga secret ini job akan berhenti di tahap aktivasi license.
-> APK yang dihasilkan memakai debug signing; untuk rilis ditambahkan keystore
-> sendiri melalui input `androidKeystore*` pada workflow.
->
-> **Punya license Personal/gratis?** Ikuti panduan build manual di
-> [BUILD_APK.md](BUILD_APK.md) — APK dibuat langsung dari Unity Editor di komputer Anda.
+**Jalur Plus/Pro:** isi tiga secret pertama.
+**Jalur Personal/gratis:** isi `UNITY_LICENSE` saja:
+
+1. Buka Unity Editor di komputer → **Help → License Management → Add license → Get a personal license** (login Unity).
+2. Buat aktivasi manual: **Help → Activate your license → Manual activation** → simpan file `.alf`, unggah ke <https://license.unity3d.com/manual>, unduh file `.ulf`.
+3. Buka `.ulf` dengan teks editor, salin seluruh isinya, tempel sebagai secret `UNITY_LICENSE`.
+
+Tanpa salah satu dari pasangan secret di atas, job berhenti di tahap aktivasi license
+(dengan pesan *"Missing Unity License File and no Serial was found"*).
+APK hasil CI memakai debug signing; untuk rilis ke Play Store tambahkan keystore
+sendiri melalui input `androidKeystore*` pada workflow.
+
+**Tanpa mau urus secret?** Ikuti panduan build manual di
+[BUILD_APK.md](BUILD_APK.md) — APK dibuat langsung dari Unity Editor di komputer Anda.
 
 ### Alur build
 
