@@ -56,7 +56,7 @@ jobs:
           export/android/debug_keystore_pass = "android"
           EOF
           echo "--- editor settings ---"
-          cat ~/.config/godot/editor_settings-4.toml
+          cat ~/.config/godot/editor_settings-4.3.tres
           echo "--- SDK dir ---"; ls "$SDK_DIR" 2>/dev/null | head
           echo "--- JDK dir ---"; ls "$JAVA_DIR/bin" | head -5
 
