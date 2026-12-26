@@ -72,8 +72,12 @@ jobs:
         run: |
           mkdir -v -p build/android
           EXPORT_DIR="$(readlink -f build)"
+          echo "--- export templates ---"
+          ls -R ~/.local/share/godot/export_templates/ 2>/dev/null | head -40
+          echo "--- keystore ---"
+          ls -l $PROJECT_PATH/android/
           cd $PROJECT_PATH
-          godot --headless --verbose --export-release "Android Debug" \
+          godot --headless --verbose --export-debug "Android Debug" \
             "$EXPORT_DIR/android/${EXPORT_NAME}-debug.apk"
 
       - name: Upload APK artifact
