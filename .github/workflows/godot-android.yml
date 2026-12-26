@@ -26,12 +26,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install JDK headless (java + javac + keytool)
+      - name: Install JDK headless (java + javac + keytool) and Android SDK tools
         run: |
           apt-get update
-          apt-get install -y openjdk-17-jdk-headless
+          apt-get install -y openjdk-17-jdk-headless android-sdk-platform-tools android-sdk-build-tools
           javac -version
           keytool -help >/dev/null && echo "keytool OK"
+          echo "--- SDK tools check ---"
+          ls -l /usr/lib/android-sdk/platform-tools/adb 2>/dev/null || true
+          find /usr/lib/android-sdk/build-tools -maxdepth 2 -name 'apksigner*' 2>/dev/null || true
 
       - name: Generate Android debug keystore
         run: |
@@ -87,6 +90,13 @@ jobs:
           ls -R ~/.local/share/godot/export_templates/ 2>/dev/null | head -40
           echo "--- keystore ---"
           ls -l $PROJECT_PATH/android/
+          keytool -list -keystore $PROJECT_PATH/android/debug.keystore -storepass android -alias androiddebugkey | head -5
+          echo "--- SDK validation artifacts ---"
+          SDK_DIR=/usr/lib/android-sdk
+          ls -l "$SDK_DIR/platform-tools/adb"
+          find "$SDK_DIR/build-tools" -maxdepth 2 -name 'apksigner*'
+          echo "--- editor settings before export ---"
+          cat ~/.config/godot/editor_settings-4.3.tres
           cd $PROJECT_PATH
           godot --headless --verbose --export-debug "Android Debug" \
             "$EXPORT_DIR/android/${EXPORT_NAME}-debug.apk"
