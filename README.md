@@ -1,125 +1,89 @@
-# Sikat! — Game Unity 2D (Menyikat Gigi)
+# Sikat! — Game APK Menyikat Gigi (Godot 4 + Unity alternatif)
 
-Game edukasi anak **2D portrait** untuk mobile yang dibangun dari tiga aset yang
-sudah ada di repo ini:
+Game edukasi anak 2D portrait untuk HP Android, memakai tiga aset yang sudah
+ada di repo:
 
-| Aset lama | Dipakai sebagai |
+| Aset | Dipakai sebagai |
 |---|---|
-| `1798262631936.jpg` → `Assets/Art/bg_bathroom.jpg` | Latar kamar mandi pastel (background) |
-| `1798262646963.png` → `Assets/Art/mascot_toothpaste.png` | Maskot pasta gigi (tombol "Pasta") |
-| `1798262647375.png` → `Assets/Art/mascot_toothbrush.png` | Maskot sikat gigi (karakter pemain) |
+| `1798262631936.jpg` | Latar kamar mandi pastel |
+| `1798262646963.png` | Maskot pasta gigi (tombol Pasta) |
+| `1798262647375.png` | Maskot sikat gigi (karakter pemain) |
 
-## Konsep permainan
+**Dua implementasi di repo ini:**
 
-- Selama **60 detik**, bersihkan **5 gigi** yang awalnya kuning kotor sampai putih.
-- Tekan tombol **Pasta** (ada 3 kali pakai) agar maskot pasta gigi keluar dan busa aktif.
-- **Geser / drag** sikat gigi ke atas gigi sambil busa aktif — gigi perlahan putih.
-- Setiap gigi bersih = **+100 skor**. Skor terbaik tersimpan di perangkat (`PlayerPrefs`).
-- Gelembung busa muncul di ujung sikat, dan semburan gelembung kecil saat gigi selesai dibersihkan.
+1. **`godot-brush/`** — primary, engine gratis tanpa lisensi, dan bisa di-build
+   menjadi `.apk` otomatis lewat GitHub Actions. **Ini jalur yang dipakai sekarang.**
+2. **`Assets/`** — versi Unity 2D (dokumentasi di bawah; CI-nya butuh license Unity).
 
-## Persyaratan
+## Konsep permainan (sama di kedua versi)
 
-- **Unity 2022.3 LTS** (disarankan 2022.3.40f1 atau lebih baru; paket 2D Sprite bawaan).
-- Tidak perlu paket tambahan; script memakai API bawaan (uGUI, Physics 2D, Input klasik).
+- 60 detik membersihkan 5 gigi dari kuning kotor menjadi putih.
+- Tekan **Pasta** (3 kali pakai) agar busa menyala ~8 detik.
+- **Geser/drag** sikat ke gigi selama busa aktif; +100 skor per gigi bersih.
+- Skor terbaik tersimpan di perangkat; gelembung busa di ujung sikat.
 
-## Cara menjalankan
+---
 
-1. Buka **Unity Hub** → **Add** → pilih folder repo `sikat` ini.
-2. Tunggu proses impor selesai pertama kali.
-3. Di menu editor atas klik **Sikat → Build Main Scene**.
-   Script `Assets/Editor/SceneBuilder.cs` akan otomatis:
-   - mengimpor ketiga gambar sebagai Sprite,
-   - membuat kamera orthografi, latar, 5 gigi, karakter, tombol, dan panel menu/hasil,
-   - menyimpan scene ke `Assets/Scenes/Main.unity` dan memasukkannya ke Build Settings.
-4. Buka `Assets/Scenes/Main.unity`, lalu tekan tombol **Play**.
+## Jalur utama: Godot 4 (gratis, tanpa lisensi Unity)
 
-> Jika menu **Sikat** tidak muncul: klik menu **Assets → Reimport All** sekali, atau
-> tutup-buka ulang project. Pastikan folder `Assets/Editor` berisi `SceneBuilder.cs`.
+### Build APK otomatis (GitHub Actions)
 
-## Kontrol
+1. Push ke branch `main` (atau jalankan manual tab **Actions → Godot Android APK → Run workflow**).
+2. Job `Build Android Debug APK` memakai image `barichello/godot-ci:4.3`,
+   membuat debug keystore, mengimpor aset, lalu `--export-release "Android Debug"`.
+3. Unduh artifact **`sikat-godot-debug-apk`** → file `Sikat-debug.apk`, siap pasang di HP.
 
-| Aksi | Pemain |
-|---|---|
-| Menggerakkan sikat | Sentuh & geser (touch) / tahan mouse lalu geser |
-| Mengeluarkan pasta | Tombol biru **Pasta (n)** di kanan bawah |
-| Mulai ulang | Tombol **Main Lagi** di panel hasil |
+Tidak ada secret license yang dibutuhkan untuk jalur ini.
 
-## Struktur project
+### Jalankan & build manual di komputer
+
+1. Unduh **Godot 4.3 stable** dari <https://godotengine.org/download> (tanpa instalasi, satu file).
+2. Buka Godot → **Import** → pilih `godot-brush/project.godot`.
+3. Tekan **F5** untuk bermain.
+4. Build APK: **Project → Export → preset "Android Debug"** → **Export Project**.
+   Pada pertama kali, Editor Settings → Export → Android diarahkan ke Android SDK
+   (command-line tools Android Studio). Detail lengkap: <https://docs.godotengine.org/en/4.3/tutorials/export/exporting_for_android.html>.
+
+### Struktur `godot-brush/`
 
 ```
-sikat/
-├─ Assets/
-│  ├─ Art/                         # Aset gambar yang sudah ada (dipakai game)
-│  │  ├─ bg_bathroom.jpg
-│  │  ├─ mascot_toothpaste.png
-│  │  └─ mascot_toothbrush.png
-│  ├─ Scripts/
-│  │  ├─ GameManager.cs            # State, skor, waktu, isi pasta, daftar gigi
-│  │  ├─ HUDController.cs          # Skor, waktu, bar kebersihan, panel menu & hasil
-│  │  ├─ PointerFollower.cs        # Gerak sikat mengikuti sentuhan/mouse
-│  │  ├─ ToothpasteController.cs  # Maskot pasta: keluar/masuk & busa aktif
-│  │  ├─ BrushableTooth.cs         # Satu gigi: kebersihan, warna, skor
-│  │  ├─ ToothSpriteFactory.cs     # Gambar gigi & gelembung dibuat prosedural
-│  │  ├─ BubbleSpawner.cs          # Gelembung busa di ujung sikat
-│  │  ├─ MascotBob.cs              # Animasi idle naik-turun maskot
-│  │  └─ BrushTipMarker.cs         # Penanda collider ujung sikat
-│  ├─ Editor/
-│  │  └─ SceneBuilder.cs           # Menu Sikat → Build Main Scene
-│  └─ Scenes/
-│     └─ Main.unity                # Dibuat otomatis oleh SceneBuilder
-├─ Packages/manifest.json
-└─ ProjectSettings/ProjectVersion.txt
+godot-brush/
+├─ project.godot              # Konfigurasi: portrait 720x1280, main scene
+├─ export_presets.cfg         # Preset Android Debug (keystore debug)
+├─ assets/                    # 3 gambar asli (background & 2 maskot)
+├─ scenes/main.tscn           # Scene utama (Node2D + Camera2D)
+└─ scripts/
+   ├─ main.gd                 # State, skor, timer 60 dtk, isi pasta
+   ├─ player.gd               # Sikat mengikuti drag sentuhan/mouse
+   ├─ paste.gd                # Maskot pasta: slide masuk/keluar & busa aktif
+   ├─ tooth.gd                # Gigi: kebersihan, warna, skor
+   ├─ bubbles.gd              # Gelembung busa di ujung sikat
+   └─ hud.gd                  # Label skor/waktu, tombol, panel menu & hasil
 ```
 
-## Cara menambah aset baru
+### Kontrol
 
-1. Salin gambar ke `Assets/Art/`, klik gambar, set **Texture Type = Sprite (2D and UI)**.
-2. Buka `Assets/Editor/SceneBuilder.cs`, tambahkan konstanta path dan objek barunya,
-   lalu jalankan **Sikat → Build Main Scene** lagi.
+| Aksi | Input |
+|---|---|
+| Menggerakkan sikat | Sentuh & geser / tahan mouse lalu geser |
+| Mengeluarkan pasta | Tombol biru **Pasta (n)** |
+| Main ulang | Tombol **Main Lagi** di panel hasil |
 
-## Build APK otomatis (GitHub Actions)
+---
 
-Workflow `.github/workflows/android-build.yml` memakai `game-ci/unity-builder`:
-setiap push ke `main` (atau tombol **Run workflow** manual) akan meng-compile
-**APK Android** dan menyalinnya sebagai artifact `sikat-android-apk`.
+## Jalur alternatif: Unity 2D (`Assets/`)
 
-### Secret yang wajib diisi di repo
+Project Unity 2022.3 LTS lengkap di folder `Assets/`, dengan editor builder
+**Sikat → Build Main Scene**. CI Unity (`.github/workflows/android-build.yml`)
+diatur manual (`workflow_dispatch`) karena aktivasi headless butuh license
+Plus/Pro atau secret `UNITY_LICENSE`; lihat `BUILD_APK.md` untuk build manual.
 
-GitHub repo → **Settings → Secrets and variables → Actions → New repository secret**:
-
-| Secret | Isi | Untuk |
-|---|---|---|
-| `UNITY_EMAIL` | Email akun Unity | Plus/Pro |
-| `UNITY_PASSWORD` | Password akun Unity | Plus/Pro |
-| `UNITY_SERIAL` | Serial license Unity | Plus/Pro |
-| `UNITY_LICENSE` | Isi lengkap file `.ulf` hasil aktivasi manual | Personal/gratis |
-
-**Jalur Plus/Pro:** isi tiga secret pertama.
-**Jalur Personal/gratis:** isi `UNITY_LICENSE` saja:
-
-1. Buka Unity Editor di komputer → **Help → License Management → Add license → Get a personal license** (login Unity).
-2. Buat aktivasi manual: **Help → Activate your license → Manual activation** → simpan file `.alf`, unggah ke <https://license.unity3d.com/manual>, unduh file `.ulf`.
-3. Buka `.ulf` dengan teks editor, salin seluruh isinya, tempel sebagai secret `UNITY_LICENSE`.
-
-Tanpa salah satu dari pasangan secret di atas, job berhenti di tahap aktivasi license
-(dengan pesan *"Missing Unity License File and no Serial was found"*).
-APK hasil CI memakai debug signing; untuk rilis ke Play Store tambahkan keystore
-sendiri melalui input `androidKeystore*` pada workflow.
-
-**Tanpa mau urus secret?** Ikuti panduan build manual di
-[BUILD_APK.md](BUILD_APK.md) — APK dibuat langsung dari Unity Editor di komputer Anda.
-
-### Alur build
-
-1. `actions/checkout` mengambil source.
-2. `game-ci/unity-builder` membuka Unity 2022.3.40f1 di Linux runner.
-3. Method `Sikat.EditorTools.CiBuilder.PerformBuild` merakit scene otomatis
-   (`SceneBuilder`) lalu memanggil `BuildPipeline.BuildPlayer` ke `Builds/Android/sikat.apk`.
-4. APK di-upload lewat `actions/upload-artifact`.
+---
 
 ## Catatan
 
-- Belum ada file audio (tidak ada aset suara di repo); cukup tambahkan `.wav/.mp3`
-  ke `Assets/Art/Audio` dan pasang `AudioSource` pada `GameManager` bila ingin efek suara.
-- Project diset portrait 1080×1920 untuk HP; panel UI memakai `CanvasScaler`
-  `Scale With Screen Size`.
+- Install Android debug APK: izinkan **Sumber tidak dikenal** saat memasang.
+- Untuk rilis Google Play, ganti keystore debug dengan keystore rilis di
+  `export_presets.cfg` (jangan commit keystore berisi password).
+- Belum ada audio; tambahkan file `.ogg/.wav` ke `godot-brush/assets/audio`
+  dan pasang `AudioStreamPlayer` pada `main.gd` bila diinginkan.

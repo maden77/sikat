@@ -41,3 +41,12 @@ crashlytics-build.properties
 # ===== OS junk =====
 .DS_Store
 Thumbs.db
+
+# ===== Godot 4 =====
+.godot/
+godot-brush/.godot/
+godot-brush/build/
+build/
+godot-brush/android/debug.keystore
+godot-brush/export/*.apk
+*.apk

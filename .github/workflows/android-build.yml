@@ -1,10 +1,8 @@
 name: Build Android APK
 
 on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - "**.md"
+  # Job ini butuh Unity Plus/Pro (atau secret UNITY_LICENSE).
+  # Tidak jalan otomatis; jalankan manual dari tab Actions bila license tersedia.
   workflow_dispatch:
 
 permissions:
