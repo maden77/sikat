@@ -7,6 +7,7 @@ var score_label: Label
 var time_label: Label
 var clean_fill: ColorRect
 var paste_button: Button
+var paste_hint: Label
 var menu_panel: ColorRect
 var finish_panel: ColorRect
 var result_label: Label
@@ -55,6 +56,12 @@ func _build() -> void:
 	paste_button.pressed.connect(_on_paste_pressed)
 	add_child(paste_button)
 
+	paste_hint = _label("Ketuk karakter pasta\nlalu sikat gigi!", Vector2(410, 430), 24)
+	paste_hint.size = Vector2(260, 80)
+	paste_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	paste_hint.visible = false
+	add_child(paste_hint)
+
 	menu_panel = ColorRect.new()
 	menu_panel.color = Color(1, 1, 1, 0.88)
 	menu_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -64,8 +71,8 @@ func _build() -> void:
 	title.size = Vector2(720, 100)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
-	var sub := _label("Geser sikat ke gigi.\nTekan Pasta dulu agar berbusana.", Vector2(60, 560), 28)
-	sub.size = Vector2(600, 130)
+	var sub := _label("Geser sikat mengikuti jari.\nKetuk karakter pasta untuk berbusana,\nlalu sikat gigi sampai putih.", Vector2(40, 560), 26)
+	sub.size = Vector2(640, 130)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 	start_button = Button.new()
@@ -132,6 +139,7 @@ func _on_state(_s: int) -> void:
 	result_label.visible = main.state == main.State.FINISHED
 	best_label.visible = main.state == main.State.FINISHED
 	paste_button.visible = main.state == main.State.PLAYING
+	paste_hint.visible = main.state == main.State.PLAYING
 	if main.state == main.State.FINISHED:
 		result_label.text = "Skor Akhir: %d" % main.score
 		best_label.text = "Skor Terbaik: %d" % main.best

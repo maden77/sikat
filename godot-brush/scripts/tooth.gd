@@ -23,6 +23,8 @@ var poly: Polygon2D
 func setup(pos: Vector2, m: Node2D) -> void:
 	main = m
 	position = pos
+	monitoring = true
+	monitorable = true
 
 	var col := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()

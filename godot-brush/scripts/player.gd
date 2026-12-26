@@ -18,6 +18,8 @@ func setup(m: Node2D, tex: Texture2D) -> void:
 
 	tip = Area2D.new()
 	tip.name = "Tip"
+	tip.monitoring = true
+	tip.monitorable = true
 	var col := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
 	rect.size = Vector2(70, 70)
@@ -39,9 +41,13 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and dragging:
 		target = event.position
 	elif event is InputEventScreenTouch:
-		dragging = event.pressed
-		if dragging:
-			target = event.position
+		if event.index == 0:
+			dragging = event.pressed
+			if dragging:
+				target = event.position
+	elif event is InputEventScreenDrag and event.index == 0:
+		dragging = true
+		target = event.position
 
 func _process(delta: float) -> void:
 	if not dragging:
